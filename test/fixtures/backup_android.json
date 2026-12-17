@@ -1,0 +1,175 @@
+{
+ "app": "padel-rating",
+ "mode": "PLAYTOMIC",
+ "sets": [{
+  "a": 0,
+  "b": 1,
+  "c": 2,
+  "d": 3,
+  "sa": 6,
+  "sb": 4
+ }],
+ "tournament_active": {
+  "mode": "LUNDA_MODEL",
+  "current": 0,
+  "players": [
+   {
+    "name": "Аня",
+    "rating": 3.1
+   },
+   {
+    "name": "Боря",
+    "rating": 3.5
+   },
+   {
+    "name": "Вика",
+    "rating": 2.8
+   },
+   {
+    "name": "Гена",
+    "rating": 4
+   }
+  ],
+  "format": "CLASSIC",
+  "courts": 1,
+  "id": 1765100000000,
+  "rounds": [
+   {
+    "resting": [],
+    "matches": [{
+     "a1": 0,
+     "b2": 3,
+     "a2": 1,
+     "c": 0,
+     "sa": 12,
+     "b1": 2,
+     "sb": 9
+    }]
+   },
+   {
+    "resting": [],
+    "matches": [{
+     "a1": 0,
+     "b2": 2,
+     "a2": 3,
+     "c": 0,
+     "sa": -1,
+     "b1": 1,
+     "sb": -1
+    }]
+   },
+   {
+    "resting": [],
+    "matches": [{
+     "a1": 0,
+     "b2": 3,
+     "a2": 2,
+     "c": 0,
+     "sa": -1,
+     "b1": 1,
+     "sb": -1
+    }]
+   }
+  ],
+  "points": 21,
+  "finishedAt": 0
+ },
+ "players": [
+  {
+   "initial": 3.1,
+   "name": "Аня",
+   "rating": 3.135
+  },
+  {
+   "initial": 3.5,
+   "name": "Боря",
+   "rating": 3.535
+  },
+  {
+   "initial": 2.8,
+   "name": "Вика",
+   "rating": 2.765
+  },
+  {
+   "initial": 4,
+   "name": "Гена",
+   "rating": 3.965
+  }
+ ],
+ "format": 1,
+ "games": [{
+  "mode": "LUNDA_MODEL",
+  "t": 1765000000000,
+  "sets": [{
+   "a": 0,
+   "b": 2,
+   "c": 1,
+   "d": 3,
+   "sa": 7,
+   "sb": 5
+  }],
+  "players": [
+   {
+    "initial": 3.1,
+    "name": "Аня",
+    "rating": 3.135
+   },
+   {
+    "initial": 3.5,
+    "name": "Боря",
+    "rating": 3.535
+   },
+   {
+    "initial": 2.8,
+    "name": "Вика",
+    "rating": 2.765
+   },
+   {
+    "initial": 4,
+    "name": "Гена",
+    "rating": 3.965
+   }
+  ]
+ }],
+ "exportedAt": 1765200000000,
+ "tournaments_done": [{
+  "mode": "LUNDA_MODEL",
+  "current": 0,
+  "players": [
+   {
+    "name": "Аня",
+    "rating": 3.1
+   },
+   {
+    "name": "Боря",
+    "rating": 3.5
+   },
+   {
+    "name": "Вика",
+    "rating": 2.8
+   },
+   {
+    "name": "Гена",
+    "rating": 4
+   }
+  ],
+  "format": "CLASSIC",
+  "courts": 1,
+  "id": 1764900000000,
+  "rounds": [{
+   "resting": [],
+   "matches": [{
+    "a1": 0,
+    "b2": 3,
+    "a2": 1,
+    "c": 0,
+    "sa": 12,
+    "b1": 2,
+    "sb": 9
+   }]
+  }],
+  "points": 21,
+  "finishedAt": 1764910000000
+ }],
+ "source": "android"
+}

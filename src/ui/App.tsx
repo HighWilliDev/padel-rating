@@ -1,13 +1,14 @@
 import {
   mdiAlertCircleOutline, mdiCalendar, mdiCheckCircle, mdiContentSave, mdiDelete, mdiFileDocumentOutline, mdiImage,
-  mdiInformationOutline, mdiMenuDown, mdiShareVariant, mdiTennis, mdiTrophy,
+  mdiDownload, mdiInformationOutline, mdiMenuDown, mdiUpload, mdiShareVariant, mdiTennis, mdiTrophy,
 } from '@mdi/js'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { setTeamsText } from '../logic/game'
 import { fmt, formatDate, modeLabel, recalculate, type Player, type RatingMode, type SavedGame, type SetResult } from '../logic/rating'
 import { experienceFor, type Tournament } from '../logic/tournament'
 import * as store from '../logic/storage'
-import { shareGameImage, shareGameText } from '../share'
+import { backupSummary, backupToJson, mergeBackup, mergeReport, parseBackup, type AppData, type Backup } from '../logic/backup'
+import { shareBackup, shareGameImage, shareGameText } from '../share'
 import {
   Avatar, Card, DeltaChip, Dialog, EmptyNote, hideKeyboard, Icon, IconButton, onEnter, RatingBar, ScorePill,
   SectionTitle, Segmented, TeamLine, TeamPanel, VsDivider,
@@ -28,6 +29,7 @@ export function App() {
   const [deleteTarget, setDeleteTarget] = useState<SavedGame | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [message, setMessage] = useState('')
+  const [importing, setImporting] = useState<Backup | null>(null)
 
   // Сохранение текущей игры при каждом изменении
   useEffect(() => store.save(players, sets, mode), [players, sets, mode])
@@ -50,6 +52,23 @@ export function App() {
     setSets([])
     setPlayers(players.map(p => ({ ...p, rating: p.initial })))
     setMessage('Игра сохранена: ' + formatDate(game.time))
+  }
+
+  // ---------- Резервная копия / перенос ----------
+  const appData = (): AppData => ({ mode, players, sets, games: savedGames, active, finished })
+  function applyData(d: AppData) {
+    setMode(d.mode)
+    // В файле без игроков «Игры на 4» — оставляем своих, без сетов
+    const ok = d.players.length === 4
+    const ss = ok ? d.sets : []
+    setSets(ss)
+    setPlayers(recalc(ok ? d.players : players.map(p => ({ ...p, rating: p.initial })), ss, d.mode, d.games, d.finished))
+    setSavedGames(d.games); store.saveGames(d.games)
+    setFinished(d.finished)
+    setActive(d.active)
+  }
+  async function openBackupFile(file: File) {
+    try { setImporting(parseBackup(await file.text())) } catch (e) { showToast((e as Error).message) }
   }
 
   return (
@@ -81,6 +100,7 @@ export function App() {
           />}
         <SectionTitle title="Настройки" style={{ marginTop: 8 }} />
         <Settings mode={mode} onChange={m => { setMode(m); setPlayers(recalc(players, sets, m)) }} />
+        <BackupCard onExport={() => shareBackup(backupToJson(appData(), 'web'))} onImport={openBackupFile} />
       </main>
 
       {shareTarget && (
@@ -99,6 +119,19 @@ export function App() {
           }}>Удалить</button>
         </>}>
           <span>Игра от {formatDate(deleteTarget.time)} будет удалена без возможности восстановления.</span>
+        </Dialog>
+      )}
+      {importing && (
+        <Dialog title="Загрузить копию" onDismiss={() => setImporting(null)} actions={<button onClick={() => setImporting(null)}>Отмена</button>}>
+          <span>В файле{importing.exportedAt ? ` от ${formatDate(importing.exportedAt)}` : ''}{importing.source ? ` (${importing.source === 'android' ? 'Android' : 'iPhone/веб'})` : ''}: {backupSummary(importing)}.</span>
+          <span class="muted" style={{ fontSize: 14 }}>«Добавить» — повторы пропускаются, ваши текущие игра и турнир остаются. «Заменить» — ваши данные будут удалены.</span>
+          <button class="btn text" onClick={() => {
+            const r = mergeBackup(appData(), importing)
+            applyData(r.data); setImporting(null); showToast(mergeReport(r))
+          }}><Icon path={mdiDownload} />Добавить к моим</button>
+          <button class="btn text" style={{ color: 'var(--error)' }} onClick={() => {
+            applyData(importing); setImporting(null); showToast('Копия загружена: данные заменены.')
+          }}><Icon path={mdiAlertCircleOutline} />Заменить всё</button>
         </Dialog>
       )}
       {toast && <div class="toast">{toast}</div>}
@@ -148,6 +181,32 @@ function Settings({ mode, onChange }: { mode: RatingMode; onChange: (m: RatingMo
             ? 'Модель Lunda (по опубликованным принципам): шкала 1–7, учитывается только итог сета и сила соперников, разница геймов не важна. Шаг одинаков для всех игроков — при равных парах около ±0,035 за сет. Точная формула Lunda не публикуется, это независимая оценка.'
             : 'Модель Playtomic: ожидаемый результат против фактического, разница геймов не важна. Плюс «надёжность»: при равных парах базовый шаг около ±0,035 за сет, но у новичка он до 3 раз больше (до ±0,105), постепенно снижаясь до базового к 20 сыгранным сетам (по имени игрока, с учётом сохранённых игр и турниров). Формула Playtomic закрыта, это реконструкция.'}</span>
           <span>Рейтинг пересчитывается от стартовых значений по всей истории сетов, поэтому смена модели пересчитывает всё. Сила пары — среднее рейтингов двух игроков; победа над более сильной парой даёт больше, поражение от более слабой — отнимает больше. Ничья в неполном сете (например, 4:4) — результат 0,5 для каждой команды. Удаление сета пересчитывает остальные. Сохранение игры (значок дискеты) переносит сеты в «Сохранённые игры» и начинает новую игру с теми же игроками. Данные хранятся локально на устройстве.</span>
+        </div>
+      )}
+    </Card>
+  )
+}
+
+function BackupCard({ onExport, onImport }: { onExport: () => void; onImport: (f: File) => void }) {
+  const [info, setInfo] = useState(false)
+  const input = useRef<HTMLInputElement>(null)
+  return (
+    <Card gap={10}>
+      <div class="row">
+        <span class="grow semi" style={{ fontSize: 16 }}>Резервная копия и перенос</span>
+        <IconButton small path={mdiInformationOutline} label="О резервной копии" onClick={() => setInfo(!info)} size={22}
+          color={info ? 'var(--secondary)' : 'var(--on-surface-variant)'} />
+      </div>
+      <div class="row gap8">
+        <button class="btn outline compact grow nowrap" onClick={onExport}><Icon path={mdiUpload} size={18} />Сохранить</button>
+        <button class="btn outline compact grow nowrap" onClick={() => input.current?.click()}><Icon path={mdiDownload} size={18} />Загрузить</button>
+      </div>
+      <input ref={input} type="file" accept=".json,application/json" style={{ display: 'none' }}
+        onChange={e => { const el = e.currentTarget; const f = el.files?.[0]; el.value = ''; if (f) onImport(f) }} />
+      {info && (
+        <div class="hint col gap6">
+          <span>«Сохранить» создаёт файл .json со всеми данными: текущая игра, сохранённые игры, идущий и прошедшие турниры, модель расчёта. Его можно сохранить в «Файлы», отправить в мессенджер или по почте.</span>
+          <span>Файл одинаковый для Android и iPhone — так данные переносятся между телефонами в обе стороны. «Загрузить» предложит добавить данные к своим (повторы пропускаются) или заменить всё.</span>
         </div>
       )}
     </Card>

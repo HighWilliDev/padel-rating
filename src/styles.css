@@ -103,6 +103,7 @@ main { padding: 16px 16px calc(32px + env(safe-area-inset-bottom)); display: fle
 .btn.outline { border: 1px solid var(--outline); color: var(--primary); }
 .btn.text { min-height: 40px; color: var(--primary); padding: 8px 10px; font-weight: 600; justify-content: flex-start; text-align: left; font-size: 14px; }
 .btn.compact { min-height: 44px; padding: 6px 8px; font-size: 13px; }
+.btn.nowrap { white-space: nowrap; gap: 4px; padding: 6px 4px; flex: 1 1 0; min-width: 0; }
 /* В жёлтой плашке «Полный круг» жёлтая кнопка сливается с фоном — делаем её светлой с тёмной рамкой */
 .cycle .btn.ball { background: var(--surface-lowest); color: var(--on-surface); border: 1.5px solid var(--navy); }
 .btn:disabled { opacity: .45; }

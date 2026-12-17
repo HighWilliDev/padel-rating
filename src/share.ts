@@ -279,3 +279,7 @@ export const shareTournamentImage = (t: Tournament, table: TStanding[]) =>
   shareBlob(canvasToBlob(buildTournamentImage(t, table)), `padel_tournament_${stamp(t.id)}.png`, 'Padel Rating — турнир')
 export const shareTournamentText = (t: Tournament, table: TStanding[]) =>
   shareBlob(textBlob(tournamentText(t, table)), `padel_tournament_${stamp(t.id)}.txt`, 'Padel Rating — турнир')
+
+/** Файл-копия всех данных (тот же формат, что в Android-версии) */
+export const shareBackup = (json: string, now = Date.now()) =>
+  shareBlob(new Blob([json], { type: 'application/json' }), `padel_backup_${stamp(now)}.json`, 'Padel Rating — копия')
