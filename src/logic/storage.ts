@@ -1,0 +1,45 @@
+// Хранение в localStorage. Ключи и формат JSON — как в SharedPreferences Android-версии,
+// чтобы потом можно было перенести данные между телефонами.
+import { defaultPlayers } from './game'
+import { parseMode, type Player, type RatingMode, type SavedGame, type SetResult } from './rating'
+import { tournamentFromJson, tournamentToJson, type Tournament } from './tournament'
+
+const P = 'padel.'
+const get = (k: string) => { try { return localStorage.getItem(P + k) } catch { return null } }
+const put = (k: string, v: string | null) => {
+  try { if (v == null) localStorage.removeItem(P + k); else localStorage.setItem(P + k, v) } catch { /* переполнение — игнор */ }
+}
+function parse<T>(k: string, f: (x: any) => T, fallback: T): T {
+  const raw = get(k)
+  if (raw == null) return fallback
+  try { return f(JSON.parse(raw)) } catch { return fallback }
+}
+
+const playerToJson = (p: Player) => ({ name: p.name, initial: p.initial, rating: p.rating })
+const playerFromJson = (o: any): Player => ({ name: String(o.name), initial: Number(o.initial), rating: Number(o.rating) })
+const setToJson = (s: SetResult) => ({ a: s.a, b: s.b, c: s.c, d: s.d, sa: s.scoreA, sb: s.scoreB })
+const setFromJson = (o: any): SetResult => ({ a: o.a, b: o.b, c: o.c, d: o.d, scoreA: o.sa, scoreB: o.sb })
+
+export const loadPlayers = (): Player[] =>
+  parse('players', a => { const ps = (a as any[]).slice(0, 4).map(playerFromJson); if (ps.length !== 4) throw 0; return ps }, defaultPlayers())
+export const loadSets = (): SetResult[] => parse('sets', a => (a as any[]).map(setFromJson), [])
+export const loadMode = (): RatingMode => parseMode(get('mode'))
+export function save(players: Player[], sets: SetResult[], mode: RatingMode) {
+  put('players', JSON.stringify(players.map(playerToJson)))
+  put('sets', JSON.stringify(sets.map(setToJson)))
+  put('mode', mode)
+}
+
+export const loadGames = (): SavedGame[] =>
+  parse('games', a => (a as any[]).map(o => ({ time: Number(o.t), mode: String(o.mode), players: (o.players as any[]).map(playerFromJson), sets: (o.sets as any[]).map(setFromJson) })), [])
+export const saveGames = (games: SavedGame[]) =>
+  put('games', JSON.stringify(games.map(g => ({ t: g.time, mode: g.mode, players: g.players.map(playerToJson), sets: g.sets.map(setToJson) }))))
+
+export const loadActiveTournament = (): Tournament | null => parse('tournament_active', tournamentFromJson, null)
+export const saveActiveTournament = (t: Tournament | null) => put('tournament_active', t ? JSON.stringify(tournamentToJson(t)) : null)
+export const loadFinishedTournaments = (): Tournament[] =>
+  parse('tournaments_done', a => (a as any[]).flatMap(o => { try { return [tournamentFromJson(o)] } catch { return [] } }), [])
+export const saveFinishedTournaments = (list: Tournament[]) => put('tournaments_done', JSON.stringify(list.map(tournamentToJson)))
+
+export const loadScreenTournament = () => get('screen_tournament') === 'true'
+export const saveScreenTournament = (v: boolean) => put('screen_tournament', String(v))
