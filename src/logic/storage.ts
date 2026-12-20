@@ -2,7 +2,7 @@
 // чтобы потом можно было перенести данные между телефонами.
 import { defaultPlayers } from './game'
 import { parseMode, type Player, type RatingMode, type SavedGame, type SetResult } from './rating'
-import { tournamentFromJson, tournamentToJson, type Tournament } from './tournament'
+import { FORMATS, tournamentFromJson, tournamentToJson, type TFormat, type TPlayer, type Tournament } from './tournament'
 
 const P = 'padel.'
 const get = (k: string) => { try { return localStorage.getItem(P + k) } catch { return null } }
@@ -44,3 +44,19 @@ export const saveFinishedTournaments = (list: Tournament[]) => put('tournaments_
 
 export const loadScreenTournament = () => get('screen_tournament') === 'true'
 export const saveScreenTournament = (v: boolean) => put('screen_tournament', String(v))
+
+// Черновик нового (ещё не начатого) турнира — тот же JSON, что в Android
+export interface TournamentDraft { format: TFormat; points: number; courts: number; participants: TPlayer[]; newName: string; newRating: string }
+export const draftToJson = (d: TournamentDraft) => ({
+  format: d.format, points: String(d.points), courts: d.courts,
+  players: d.participants.map(p => ({ name: p.name, rating: p.rating })), newName: d.newName, newRating: d.newRating,
+})
+export const draftFromJson = (o: any): TournamentDraft => ({
+  format: FORMATS.includes(o.format) ? o.format : 'FLEX',
+  points: Number.parseInt(o.points) || 21,
+  courts: Number(o.courts) || 2,
+  participants: (o.players as any[]).map(p => ({ name: String(p.name), rating: Number(p.rating) })),
+  newName: String(o.newName ?? ''), newRating: String(o.newRating ?? ''),
+})
+export const loadTournamentDraft = (): TournamentDraft | null => parse('tournament_draft', draftFromJson, null)
+export const saveTournamentDraft = (d: TournamentDraft) => put('tournament_draft', JSON.stringify(draftToJson(d)))

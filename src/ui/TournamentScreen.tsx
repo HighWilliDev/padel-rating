@@ -2,7 +2,8 @@ import {
   mdiAccountMultiplePlus, mdiAccountPlus, mdiClose, mdiDelete, mdiFileDocumentOutline, mdiFlag, mdiImage,
   mdiInformationOutline, mdiMenuDown, mdiMinus, mdiPencil, mdiPlus, mdiShareVariant, mdiSkipNext, mdiTrophy,
 } from '@mdi/js'
-import { useState } from 'preact/hooks'
+import { useEffect, useState } from 'preact/hooks'
+import * as store from '../logic/storage'
 import { fmt, formatDate, modeLabel, signed, type Player, type RatingMode, type SavedGame } from '../logic/rating'
 import {
   courtsFor, cycleJustCompleted, cycleLength, cyclesCompleted, experienceFor, finish, FORMAT_INFO, FORMATS, isDone,
@@ -94,12 +95,17 @@ export function TournamentScreen(p: Props) {
 const courtsWord = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'корт' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'корта' : 'кортов')
 
 function Setup(p: Props) {
-  const [format, setFormat] = useState<TFormat>('FLEX')
-  const [points, setPoints] = useState(21)
-  const [courts, setCourts] = useState(2)
-  const [participants, setParticipants] = useState<TPlayer[]>([])
-  const [newName, setNewName] = useState('')
-  const [newRating, setNewRating] = useState('')
+  // Черновик нового турнира хранится в памяти телефона (как в Android): не пропадает при переключении
+  // вкладок, перезагрузке страницы и выгрузке приложения из памяти
+  const [draft] = useState(store.loadTournamentDraft)
+  const [format, setFormat] = useState<TFormat>(draft?.format ?? 'FLEX')
+  const [points, setPoints] = useState(draft?.points ?? 21)
+  const [courts, setCourts] = useState(draft?.courts ?? 2)
+  const [participants, setParticipants] = useState<TPlayer[]>(draft?.participants ?? [])
+  const [newName, setNewName] = useState(draft?.newName ?? '')
+  const [newRating, setNewRating] = useState(draft?.newRating ?? '')
+  useEffect(() => store.saveTournamentDraft({ format, points, courts, participants, newName, newRating }),
+    [format, points, courts, participants, newName, newRating])
   const [message, setMessage] = useState('')
   const [showInfo, setShowInfo] = useState(false)
   const [busy, setBusy] = useState(false)
