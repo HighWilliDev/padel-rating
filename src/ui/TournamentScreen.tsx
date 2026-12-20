@@ -187,11 +187,12 @@ function Setup(p: Props) {
             <Icon path={mdiAccountPlus} />
           </button>
         </div>
-        <button class="btn text" onClick={() => {
+        {/* Только пока список пуст — потом кнопка мешает (случайные нажатия) */}
+        {n === 0 && <button class="btn text" onClick={() => {
           hideKeyboard()
           const existing = new Set(participants.map(x => x.name.toLowerCase()))
           setParticipants([...participants, ...p.gamePlayers.filter(g => g.name.trim() && !existing.has(g.name.toLowerCase())).map(g => ({ name: g.name, rating: g.initial }))])
-        }}><Icon path={mdiAccountMultiplePlus} />Добавить игроков из «Игры на 4»</button>
+        }}><Icon path={mdiAccountMultiplePlus} />Добавить игроков из «Игры на 4»</button>}
         {message && <span class="small" style={{ color: 'var(--error)' }}>{message}</span>}
       </Card>
 
