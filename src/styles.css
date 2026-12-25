@@ -42,6 +42,9 @@ body {
   font-size: 15px; line-height: 1.35; -webkit-text-size-adjust: 100%;
   overscroll-behavior-y: none;
 }
+/* iOS: два быстрых нажатия (например, «+» у очков и кортов) Safari считает двойным тапом и увеличивает
+   страницу. manipulation отключает только это; прокрутка и увеличение двумя пальцами остаются */
+html, body, button, input, select, a, [role=button] { touch-action: manipulation; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 /* iOS увеличивает страницу при фокусе на поле со шрифтом меньше 16px — поэтому 16px везде */
 input, select { font: inherit; font-size: 16px; color: var(--on-surface); }
